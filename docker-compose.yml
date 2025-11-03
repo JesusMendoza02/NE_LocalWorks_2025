@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # Servicio del Backend (Django)
+  backend:
+    build: ./backend
+    container_name: django_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    command: python manage.py runserver 0.0.0.0:8000
+    # Variables actualizadas para MariaDB/MySQL
+    environment:
+      - DB_NAME=mi_db
+      - DB_USER=mi_usuario
+      - DB_PASS=mi_contraseña
+      - DB_HOST=db  # Sigue siendo el nombre del servicio de la BD
+      - DB_PORT=3306 # Puerto estándar de MySQL/MariaDB
+    depends_on:
+      - db
+
+  # Servicio del Frontend (React)
+  frontend:
+    build: ./frontend
+    container_name: react_frontend
+    ports:
+      - "5173:5173"  # <-- CAMBIA ESTO DE 3000 a 5173
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    stdin_open: true
+    tty: true
+    depends_on:
+      - backend
+
+  # ¡NUEVO! Servicio de Base de Datos (MariaDB)
+  db:
+    image: mariadb:10.11 # Usamos la imagen oficial de MariaDB
+    container_name: mariadb_db
+    # El volumen ahora apunta a la ruta de datos de MariaDB
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    # Variables de entorno específicas de MariaDB
+    environment:
+      - MARIADB_ROOT_PASSWORD=hola1234
+      - MARIADB_DATABASE=LW_DB
+      - MARIADB_USER=LW_USER
+      - MARIADB_PASSWORD=hola1234
+    ports:
+      - "3306:3306" # Exponemos el puerto de MariaDB
+
+# Definición del volumen (la sintaxis es la misma)
+volumes:
+  mariadb_data:
